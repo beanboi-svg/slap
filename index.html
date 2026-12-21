@@ -117,6 +117,29 @@
     .slap-target.is-slapped {
       animation: slap-recoil 280ms cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    @keyframes fart-rumble {
+      0%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+      20% {
+        transform: translate(-3px, 2px) scale(1.01);
+      }
+      40% {
+        transform: translate(3px, -2px) scale(0.99);
+      }
+      60% {
+        transform: translate(-2px, -2px) scale(1.01);
+      }
+      80% {
+        transform: translate(2px, 2px) scale(1);
+      }
+    }
+
+    .slap-target.is-farting {
+      animation: fart-rumble 220ms linear infinite;
+      cursor: default;
+    }
   </style>
 </head>
 <body>
@@ -130,6 +153,7 @@
     >
       <img id="idleImg" src="assets/idle.png" alt="Before slap" draggable="false" />
       <img id="slappedImg" class="hidden" src="assets/slapped.png" alt="After slap" draggable="false" />
+      <img id="fartImg" class="hidden" src="assets/fart.jpg" alt="Fart easter egg" draggable="false" />
     </button>
   </main>
 
@@ -137,10 +161,13 @@
     const slapTarget = document.getElementById("slapTarget");
     const idleImg = document.getElementById("idleImg");
     const slappedImg = document.getElementById("slappedImg");
+    const fartImg = document.getElementById("fartImg");
 
     let resetTimer = null;
+    let isLocked = false;
     let audioCtx = null;
     let slapBuffer = null;
+    let fartBuffer = null;
 
     // Preload audio into Web Audio API for zero-latency playback on tap
     async function initAudio() {
@@ -150,13 +177,24 @@
           audioCtx = new AudioContext();
         }
       }
-      if (audioCtx && !slapBuffer) {
-        try {
-          const response = await fetch("assets/slap.wav");
-          const arrayBuffer = await response.arrayBuffer();
-          slapBuffer = await audioCtx.decodeAudioData(arrayBuffer);
-        } catch {
-          // Fallback handled below
+      if (audioCtx) {
+        if (!slapBuffer) {
+          try {
+            const response = await fetch("assets/slap.wav");
+            const arrayBuffer = await response.arrayBuffer();
+            slapBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+          } catch {
+            // Fallback handled below
+          }
+        }
+        if (!fartBuffer) {
+          try {
+            const response = await fetch("assets/fart.mp3");
+            const arrayBuffer = await response.arrayBuffer();
+            fartBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+          } catch {
+            // Fallback handled below
+          }
         }
       }
     }
@@ -178,10 +216,55 @@
       audio.play().catch(() => {});
     }
 
+    function resetToIdle() {
+      isLocked = false;
+      slappedImg.classList.add("hidden");
+      fartImg.classList.add("hidden");
+      idleImg.classList.remove("hidden");
+      slapTarget.classList.remove("is-slapped", "is-farting");
+    }
+
+    function triggerFart() {
+      isLocked = true;
+      clearTimeout(resetTimer);
+
+      idleImg.classList.add("hidden");
+      slappedImg.classList.add("hidden");
+      fartImg.classList.remove("hidden");
+      slapTarget.classList.remove("is-slapped");
+      slapTarget.classList.add("is-farting");
+
+      if (audioCtx && fartBuffer) {
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const source = audioCtx.createBufferSource();
+        source.buffer = fartBuffer;
+        source.connect(audioCtx.destination);
+        source.onended = resetToIdle;
+        source.start(0);
+        return;
+      }
+
+      const audio = new Audio("assets/fart.mp3");
+      audio.addEventListener("ended", resetToIdle, { once: true });
+      audio.addEventListener("error", resetToIdle, { once: true });
+      audio.play().catch(resetToIdle);
+    }
+
     function triggerSlap() {
+      if (isLocked) return;
+
+      // Rare easter egg (~12% chance)
+      if (Math.random() < 0.12) {
+        triggerFart();
+        return;
+      }
+
       playSlapSound();
 
       idleImg.classList.add("hidden");
+      fartImg.classList.add("hidden");
       slappedImg.classList.remove("hidden");
 
       // Restart recoil animation cleanly on rapid taps
@@ -190,11 +273,7 @@
       slapTarget.classList.add("is-slapped");
 
       clearTimeout(resetTimer);
-      resetTimer = setTimeout(() => {
-        slappedImg.classList.add("hidden");
-        idleImg.classList.remove("hidden");
-        slapTarget.classList.remove("is-slapped");
-      }, 450);
+      resetTimer = setTimeout(resetToIdle, 450);
     }
 
     slapTarget.addEventListener("pointerdown", (e) => {
