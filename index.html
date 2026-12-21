@@ -153,7 +153,7 @@
     >
       <img id="idleImg" src="assets/idle.png" alt="Before slap" draggable="false" />
       <img id="slappedImg" class="hidden" src="assets/slapped.png" alt="After slap" draggable="false" />
-      <img id="fartImg" class="hidden" src="assets/fart.jpg" alt="Fart easter egg" draggable="false" />
+      <img id="fartImg" class="hidden" src="assets/fart.png" alt="Fart easter egg" draggable="false" />
     </button>
   </main>
 
@@ -165,6 +165,7 @@
 
     let resetTimer = null;
     let isLocked = false;
+    let tapCount = 0;
     let audioCtx = null;
     let slapBuffer = null;
     let fartBuffer = null;
@@ -254,9 +255,10 @@
 
     function triggerSlap() {
       if (isLocked) return;
+      tapCount += 1;
 
-      // Rare easter egg (~12% chance)
-      if (Math.random() < 0.12) {
+      // Rare easter egg (~12% chance), never on the first tap
+      if (tapCount > 1 && Math.random() < 0.12) {
         triggerFart();
         return;
       }
