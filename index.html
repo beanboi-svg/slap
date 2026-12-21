@@ -140,6 +140,36 @@
       animation: fart-rumble 220ms linear infinite;
       cursor: default;
     }
+
+    .pull-finger-btn {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: none;
+      border: none;
+      padding: 4px 8px;
+      font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      color: #888888;
+      cursor: pointer;
+      white-space: nowrap;
+      z-index: 10;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pull-finger-btn:hover {
+      color: #111111;
+    }
   </style>
 </head>
 <body>
@@ -156,9 +186,11 @@
       <img id="fartImg" class="hidden" src="assets/fart.png" alt="Fart easter egg" draggable="false" />
     </button>
   </main>
+  <button id="pullFingerBtn" class="pull-finger-btn" type="button">PULL MY FINGER</button>
 
   <script>
     const slapTarget = document.getElementById("slapTarget");
+    const pullFingerBtn = document.getElementById("pullFingerBtn");
     const idleImg = document.getElementById("idleImg");
     const slappedImg = document.getElementById("slappedImg");
     const fartImg = document.getElementById("fartImg");
@@ -242,7 +274,7 @@
         const source = audioCtx.createBufferSource();
         source.buffer = fartBuffer;
         const gainNode = audioCtx.createGain();
-        gainNode.gain.value = 1.8;
+        gainNode.gain.value = 2.5;
         source.connect(gainNode);
         gainNode.connect(audioCtx.destination);
         source.onended = resetToIdle;
@@ -258,13 +290,6 @@
 
     function triggerSlap() {
       if (isLocked) return;
-      tapCount += 1;
-
-      // Rare easter egg (~12% chance), never on the first tap
-      if (tapCount > 1 && Math.random() < 0.12) {
-        triggerFart();
-        return;
-      }
 
       playSlapSound();
 
@@ -285,6 +310,24 @@
       e.preventDefault();
       initAudio();
       triggerSlap();
+    });
+
+    pullFingerBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      initAudio();
+      if (!isLocked) {
+        triggerFart();
+      }
+    });
+
+    pullFingerBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        initAudio();
+        if (!isLocked) {
+          triggerFart();
+        }
+      }
     });
 
     slapTarget.addEventListener("keydown", (e) => {
