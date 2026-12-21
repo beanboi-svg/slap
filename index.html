@@ -241,7 +241,10 @@
         }
         const source = audioCtx.createBufferSource();
         source.buffer = fartBuffer;
-        source.connect(audioCtx.destination);
+        const gainNode = audioCtx.createGain();
+        gainNode.gain.value = 1.8;
+        source.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
         source.onended = resetToIdle;
         source.start(0);
         return;
