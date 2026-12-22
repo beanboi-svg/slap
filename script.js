@@ -56,7 +56,7 @@ async function initAudio() {
   if (audioCtx) {
     if (!slapBuffer) {
       try {
-        const response = await fetch("assets/slap.wav");
+        const response = await fetch("assets/audio/slap.wav");
         const arrayBuffer = await response.arrayBuffer();
         slapBuffer = await audioCtx.decodeAudioData(arrayBuffer);
       } catch {
@@ -65,7 +65,7 @@ async function initAudio() {
     }
     if (!fartBuffer) {
       try {
-        const response = await fetch("assets/fart.mp3");
+        const response = await fetch("assets/audio/fart.mp3");
         const arrayBuffer = await response.arrayBuffer();
         fartBuffer = await audioCtx.decodeAudioData(arrayBuffer);
       } catch {
@@ -88,11 +88,12 @@ function playSlapSound() {
   }
 
   // Fallback to HTMLAudioElement if Web Audio isn't ready yet
-  const audio = new Audio("assets/slap.wav");
+  const audio = new Audio("assets/audio/slap.wav");
   audio.play().catch(() => {});
 }
 
 function resetToIdle() {
+  clearTimeout(resetTimer);
   isLocked = false;
   slappedImg.classList.add("hidden");
   fartImg.classList.add("hidden");
@@ -103,6 +104,7 @@ function resetToIdle() {
 function triggerFart() {
   isLocked = true;
   clearTimeout(resetTimer);
+  resetTimer = setTimeout(resetToIdle, 5000);
 
   idleImg.classList.add("hidden");
   slappedImg.classList.add("hidden");
@@ -125,7 +127,7 @@ function triggerFart() {
     return;
   }
 
-  const audio = new Audio("assets/fart.mp3");
+  const audio = new Audio("assets/audio/fart.mp3");
   audio.addEventListener("ended", resetToIdle, { once: true });
   audio.addEventListener("error", resetToIdle, { once: true });
   audio.play().catch(resetToIdle);

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>You have permission to slap me</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="You have permission to slap me" />
   <meta property="og:description" content="Tap to slap." />
@@ -29,12 +30,18 @@
       type="button"
       aria-label="Slap"
     >
-      <img id="idleImg" src="assets/idle.png" alt="Before slap" draggable="false" />
-      <img id="slappedImg" class="hidden" src="assets/slapped.png" alt="After slap" draggable="false" />
-      <img id="fartImg" class="hidden" src="assets/fart.png" alt="Fart easter egg" draggable="false" />
+      <img id="idleImg" src="assets/images/idle.png" alt="Before slap" draggable="false" />
+      <img id="slappedImg" class="hidden" src="assets/images/slapped.png" alt="After slap" draggable="false" />
+      <img id="fartImg" class="hidden" src="assets/images/fart.png" alt="Fart easter egg" draggable="false" />
     </button>
+    <button id="pullFingerBtn" class="pull-finger-btn" type="button">PULL MY FINGER</button>
   </main>
-  <button id="pullFingerBtn" class="pull-finger-btn" type="button">PULL MY FINGER</button>
+  <footer class="site-footer">
+    <a href="https://joeysummers.dev" target="_blank" rel="noopener noreferrer">
+      joeysummers.dev
+      <img class="redirect-icon" src="assets/redirect.png" alt="" />
+    </a>
+  </footer>
 
   <script src="script.js"></script>
 </body>
