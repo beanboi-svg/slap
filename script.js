@@ -34,6 +34,7 @@ updateCountdown();
 setInterval(updateCountdown, 1000);
 
 let resetTimer = null;
+let holdInterval = null;
 let audioCtx = null;
 let slapBuffer = null;
 let fartBuffer = null;
@@ -151,11 +152,26 @@ function triggerSlap() {
   resetTimer = setTimeout(resetToIdle, 450);
 }
 
+function stopHoldSlap() {
+  if (holdInterval) {
+    clearInterval(holdInterval);
+    holdInterval = null;
+  }
+}
+
 slapTarget.addEventListener("pointerdown", (e) => {
   e.preventDefault();
   initAudio();
   triggerSlap();
+  stopHoldSlap();
+  holdInterval = setInterval(triggerSlap, 90);
 });
+
+slapTarget.addEventListener("pointerup", stopHoldSlap);
+slapTarget.addEventListener("pointercancel", stopHoldSlap);
+slapTarget.addEventListener("pointerleave", stopHoldSlap);
+window.addEventListener("pointerup", stopHoldSlap);
+window.addEventListener("blur", stopHoldSlap);
 
 pullFingerBtn.addEventListener("pointerdown", (e) => {
   e.preventDefault();
