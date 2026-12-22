@@ -67,14 +67,21 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(520px, 84vw);
-  height: min(68dvh, 520px);
+  width: min(520px, 80vw);
+  height: min(66dvh, 520px);
   cursor: pointer;
   background: transparent;
   border: 0;
   padding: 0;
   outline: none;
   touch-action: manipulation;
+}
+
+@media (max-width: 600px) {
+  .slap-target {
+    width: min(360px, 72vw);
+    height: min(54dvh, 380px);
+  }
 }
 
 .slap-target img {
