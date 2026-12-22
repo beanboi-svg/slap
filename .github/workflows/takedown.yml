@@ -2,8 +2,8 @@ name: Scheduled Takedown
 
 on:
   schedule:
-    # 2026-12-22 00:00:00 MST (-07:00) = 07:00 UTC on Dec 22
-    - cron: '0 7 22 12 *'
+    # 2026-12-26 00:00:00 MST (-07:00) = 07:00 UTC on Dec 26 (Christmas evening at midnight)
+    - cron: '0 7 26 12 *'
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Replace index.html with takedown page
+      - name: Replace index.html with redirect page
         run: |
           cat << 'EOF' > index.html
           <!DOCTYPE html>
@@ -23,9 +23,15 @@ jobs:
           <head>
             <meta charset="UTF-8" />
             <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-            <title>Offline</title>
+            <meta http-equiv="refresh" content="0; url=https://joeysummers.dev" />
+            <title>Redirecting...</title>
+            <script>
+              window.location.replace("https://joeysummers.dev");
+            </script>
           </head>
-          <body></body>
+          <body>
+            <p>Redirecting to <a href="https://joeysummers.dev">joeysummers.dev</a>...</p>
+          </body>
           </html>
           EOF
 
